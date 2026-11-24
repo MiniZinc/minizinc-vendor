@@ -58,14 +58,18 @@ def _ls_remote(repo: str, *refs: str, options: tuple[str, ...] = ()) -> list[str
 
 
 def resolve_git_tags(track: dict) -> str:
-    """Newest numeric tag matching `pattern` (capture group 1 = version)."""
+    """Newest numeric tag matching `pattern` (capture group 1 = version).
+
+    The pattern must match the whole tag name, so `v(\\d+\\.\\d+)` does not take
+    the `v10.0` prefix of a pre-release tag such as `v10.0-rc.1`.
+    """
     pat = re.compile(track["pattern"])
     best: tuple[int, ...] | None = None
     best_ver: str | None = None
     for line in _ls_remote(track["repo"], options=("--tags", "--refs")):
         ref = line.split("\t", 1)[1]  # refs/tags/<...>
         name = ref[len("refs/tags/"):]
-        mobj = pat.search(name)
+        mobj = pat.fullmatch(name)
         if not mobj:
             continue
         ver = mobj.group(1)
