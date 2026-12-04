@@ -166,6 +166,8 @@ def env_kv(m: dict, name: str, platform: str) -> list[str]:
     uses = d.get("uses", [])
     if "coinbrew" in uses:
         put("COINBREW_COMMIT", m["toolchain"]["coinbrew"]["commit"])
+    if "fznso" in uses:
+        put("FZNSO_COMMIT", m["toolchain"]["fznso"]["commit"])
     if "rules_pkg" in uses:
         put("RULES_PKG_VERSION", m["toolchain"]["rules_pkg"]["version"])
     if "bazel" in uses:
