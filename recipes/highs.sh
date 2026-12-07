@@ -17,6 +17,7 @@ cd build/highs
 if [[ "$MZNARCH" == "wasm" ]]; then
 	# Static, minimum-size build under emscripten.
 	emcmake cmake -G"Unix Makefiles" "$BUILD_ROOT/highs" \
+		-DEMSCRIPTEN_SYSTEM_PROCESSOR=wasm32 \
 		-DCMAKE_BUILD_TYPE=MinSizeRel \
 		-DCMAKE_INSTALL_PREFIX="$BUILD_ROOT/vendor/highs" \
 		-DBUILD_SHARED_LIBS=OFF -DFAST_BUILD=ON
