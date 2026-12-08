@@ -150,6 +150,14 @@ version = "6.9.3"
 track   = { kind = "manual" }
 
 
+[toolchain.fznso]
+# The FZnSO headers that FZnSO-MIP compiles against (fznso-highs only; Gecode
+# carries its own copy). Must be at or after c3b2462, which added the `final`
+# flag to `run`. A new commit here changes no asset identity, so also give
+# fznso-highs a `rebuild` (see [deps.fznso-gecode]).
+commit = "c3b24620b7550df5e44a75709762096ff682418f"
+track  = { kind = "manual" }
+
 [deps.cbc]
 recipe       = "recipes/cbc.sh"
 version      = "2.10.13"
@@ -240,3 +248,34 @@ track        = { kind = "manual" }
 OPENSSL_EXE  = "Win64OpenSSL_Light-3_5_9.exe"
 [deps.openssl.env.win64-arm]
 OPENSSL_EXE  = "Win64ARMOpenSSL_Light-3_5_9.exe"
+
+# FZnSO solver libraries: one shared library per solver, loaded by the MiniZinc
+# compiler through the FZnSO C interface. libminizinc uses them only for its
+# FZnSO tests. Each tarball holds the library, its mznlib and a solver
+# configuration in share/minizinc/solvers/.
+#
+# Both build from a fork branch, pinned by `commit`. The asset identity is the
+# `version` alone, so a new `commit` publishes nothing by itself: also bump
+# `version` or add `rebuild = <n>`. Not wasm: FZnSO loads a shared library.
+[deps.fznso-gecode]
+recipe       = "recipes/fznso-gecode.sh"
+# The version the solver configuration reports, not an upstream Gecode tag.
+version = "6.6.1"
+commit = "39af6a01068a56c14a0d4c075abaf41bfadcf0b6"   # Dekker1/gecode feat/fznso
+artifact_dir = "fznso-gecode"
+platforms    = ["linux", "linux-arm64", "musl", "musl-arm64", "osx", "osx-intel", "win64", "win64-arm"]
+track        = { kind = "manual" }
+
+[deps.fznso-gecode.env.win64-arm]
+# The same MSVC ARM64 issues as [deps.gecode.env.win64-arm].
+CXXFLAGS = "/bigobj /Zc:__cplusplus"
+
+[deps.fznso-highs]
+recipe       = "recipes/fznso-highs.sh"
+# The HiGHS release that FZnSO-MIP fetches and links in; tracked like [deps.highs].
+version = "v1.16.0"
+commit = "2f8e0ddda70c7714a7f2156b001a1c9e1c3759d8"   # Dekker1/FZnSO-MIP develop
+uses         = ["fznso"]
+artifact_dir = "fznso-highs"
+platforms    = ["linux", "linux-arm64", "musl", "musl-arm64", "osx", "osx-intel", "win64", "win64-arm"]
+track        = { kind = "git-tags", repo = "https://github.com/ERGO-Code/HiGHS", pattern = '^v(\d+\.\d+\.\d+)$' }
